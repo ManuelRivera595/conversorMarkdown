@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Markdown Studio | WYSIWYG & PDF Converter</title>
+    <!-- Fuentes de Google: Inter para la interfaz general, Fira Code para el visor de Markdown -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome para los íconos de la interfaz y botones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Estilos CSS Personalizados -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- CONTENEDOR PRINCIPAL DE LA APLICACIÓN -->
+    <div class="app-container">
+        
+        <!-- BARRA LATERAL (GESTIÓN CRUD DE DOCUMENTOS) -->
+        <aside class="sidebar">
+            <!-- Cabecera de la Barra Lateral -->
+            <div class="sidebar-header">
+                <div class="brand">
+                    <div class="brand-logo">
+                        <i class="fa-solid fa-file-lines text-gradient"></i>
+                    </div>
+                    <div class="brand-name">
+                        <span class="logo-text">MD</span>Studio
+                    </div>
+                </div>
+                <!-- Botón para crear nueva nota (CRUD: Create) -->
+                <button id="btn-new" class="btn-icon-pulse" title="Nuevo documento">
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+            </div>
+            
+            <!-- Barra de búsqueda / filtrado lateral -->
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" id="search-input" placeholder="Buscar documentos...">
+            </div>
+
+            <!-- Listado dinámico de documentos (CRUD: Read) -->
+            <div class="sidebar-content">
+                <div class="doc-list-title">Tus Documentos</div>
+                <div id="doc-list" class="doc-list">
+                    <!-- Los elementos se cargan dinámicamente desde app.js -->
+                    <div class="list-skeleton">
+                        <div class="skeleton-item"></div>
+                        <div class="skeleton-item"></div>
+                        <div class="skeleton-item"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pie de barra lateral con indicación del estado de la API -->
+            <div class="sidebar-footer">
+                <div class="connection-status">
+                    <span class="status-indicator online"></span>
+                    <span class="status-text">Node.js API Activa</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ESPACIO DE TRABAJO (EDITOR Y VISUALIZADOR) -->
+        <main class="workspace">
+            
+            <!-- PANEL DEL EDITOR VISUAL (WYSIWYG) -->
+            <section class="pane editor-pane">
+                <!-- Cabecera del Editor: Título e indicadores principales -->
+                <div class="pane-header">
+                    <div class="title-input-wrapper">
+                        <!-- Campo para modificar el título (CRUD: Update) -->
+                        <input type="text" id="doc-title" placeholder="Título del documento..." value="Sin Título">
+                        <span id="save-status" class="save-status">
+                            <i class="fa-solid fa-circle-check"></i> Guardado
+                        </span>
+                    </div>
+                    <!-- Barra de acciones principales -->
+                    <div class="toolbar">
+                        <!-- Botón guardar cambios manuales (CRUD: Update) -->
+                        <button id="btn-save" class="btn btn-primary" title="Guardar cambios">
+                            <i class="fa-solid fa-floppy-disk"></i> <span class="btn-text">Guardar</span>
+                        </button>
+                        
+                        <!-- Botón para invocar la subida e importación de PDF -->
+                        <button type="button" id="btn-pdf-trigger" class="btn btn-secondary btn-pdf" title="Cargar y convertir PDF a Markdown">
+                            <i class="fa-solid fa-file-pdf"></i> <span class="btn-text">Importar PDF</span>
+                        </button>
+                        <!-- Selector de archivos oculto para PDF -->
+                        <input type="file" id="pdf-file-input" accept="application/pdf" style="display: none;">
+                        
+                        <!-- Botón para descargar el Markdown localmente -->
+                        <button id="btn-download" class="btn btn-outline" title="Descargar como .md">
+                            <i class="fa-solid fa-download"></i>
+                        </button>
+                        
+                        <!-- Botón para eliminar nota (CRUD: Delete) -->
+                        <button id="btn-delete" class="btn btn-danger" title="Eliminar documento">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- BARRA DE HERRAMIENTAS DE FORMATO ENRIQUECIDO (WYSIWYG TOOLBAR) -->
+                <div class="wysiwyg-toolbar glassmorphism">
+                    <!-- Formato de texto básico -->
+                    <div class="toolbar-group">
+                        <button type="button" class="tb-btn" data-command="bold" title="Negrita (Ctrl+B)">
+                            <i class="fa-solid fa-bold"></i>
+                        </button>
+                        <button type="button" class="tb-btn" data-command="italic" title="Cursiva (Ctrl+I)">
+                            <i class="fa-solid fa-italic"></i>
+                        </button>
+                        <button type="button" class="tb-btn" data-command="underline" title="Subrayado (Ctrl+U)">
+                            <i class="fa-solid fa-underline"></i>
+                        </button>
+                    </div>
+                    <div class="toolbar-divider"></div>
+                    <!-- Formato de encabezados (H1, H2, H3) -->
+                    <div class="toolbar-group">
+                        <button type="button" class="tb-btn text-btn" data-command="formatBlock" data-value="h1" title="Título 1">
+                            H1
+                        </button>
+                        <button type="button" class="tb-btn text-btn" data-command="formatBlock" data-value="h2" title="Título 2">
+                            H2
+                        </button>
+                        <button type="button" class="tb-btn text-btn" data-command="formatBlock" data-value="h3" title="Título 3">
+                            H3
+                        </button>
+                    </div>
+                    <div class="toolbar-divider"></div>
+                    <!-- Formato de listas estructuradas -->
+                    <div class="toolbar-group">
+                        <button type="button" class="tb-btn" data-command="insertUnorderedList" title="Lista con viñetas">
+                            <i class="fa-solid fa-list-ul"></i>
+                        </button>
+                        <button type="button" class="tb-btn" data-command="insertOrderedList" title="Lista numerada">
+                            <i class="fa-solid fa-list-ol"></i>
+                        </button>
+                    </div>
+                    <div class="toolbar-divider"></div>
+                    <!-- Formatos especiales: Citas y Bloques de Código -->
+                    <div class="toolbar-group">
+                        <button type="button" class="tb-btn" data-command="formatBlock" data-value="blockquote" title="Cita">
+                            <i class="fa-solid fa-quote-right"></i>
+                        </button>
+                        <button type="button" class="tb-btn" data-command="formatBlock" data-value="pre" title="Bloque de código">
+                            <i class="fa-solid fa-code"></i>
+                        </button>
+                        <button type="button" class="tb-btn" id="btn-insert-table" title="Insertar Tabla">
+                            <i class="fa-solid fa-table"></i>
+                        </button>
+                    </div>
+                    <div class="toolbar-divider"></div>
+                    <!-- Limpieza de formato -->
+                    <div class="toolbar-group">
+                        <button type="button" class="tb-btn" data-command="removeFormat" title="Quitar formato">
+                            <i class="fa-solid fa-eraser"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Área de entrada interactiva enriquecida (WYSIWYG Editor) -->
+                <div class="editor-container" id="drop-zone">
+                    <div id="wysiwyg-editor" class="wysiwyg-editor markdown-body" contenteditable="true" placeholder="Escribe tu documento aquí con formato enriquecido..."></div>
+                    
+                    <!-- Capa visual flotante para arrastrar archivos (Drag & Drop Overlay) -->
+                    <div class="drag-overlay" id="drag-overlay">
+                        <div class="overlay-content">
+                            <i class="fa-solid fa-cloud-arrow-up overlay-icon"></i>
+                            <h3>Suelta tu archivo PDF aquí</h3>
+                            <p>Extraeremos el texto para convertirlo en Markdown</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PANEL DE VISTA PREVIA (CÓDIGO MARKDOWN GENERADO) -->
+            <section class="pane preview-pane">
+                <div class="pane-header">
+                    <div class="preview-title">
+                        <i class="fa-solid fa-code text-gradient"></i> Código Markdown en Tiempo Real
+                    </div>
+                </div>
+                <div class="preview-container">
+                    <!-- Visor de salida de código monospaciado -->
+                    <pre class="markdown-code-wrapper"><code id="markdown-preview" class="markdown-preview-code"></code></pre>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- CONTENEDOR DE ALERTAS FLOTANTES (TOASTS) -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- VENTANA MODAL DE CONFIRMACIÓN (CRUD: DELETE WARNING) -->
+    <div class="modal-overlay" id="delete-modal">
+        <div class="modal-card glassmorphism">
+            <div class="modal-header">
+                <i class="fa-solid fa-triangle-exclamation modal-icon text-danger"></i>
+                <h2>¿Eliminar documento?</h2>
+            </div>
+            <div class="modal-body">
+                <p>¿Estás seguro de que deseas eliminar "<span id="delete-doc-name"></span>"? Esta acción no se puede deshacer.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="btn-cancel-delete">Cancelar</button>
+                <button class="btn btn-danger" id="btn-confirm-delete">Eliminar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LIBRERÍAS EXTERNAS DESDE CDN -->
+    <!-- Marked.js: Compilador de Markdown a HTML (para cargar el formato original al editor) -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- DOMPurify: Sanitizador contra vulnerabilidades Cross-Site Scripting (XSS) -->
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.3/dist/purify.min.js"></script>
+    <!-- Turndown: Conversor estructurado de HTML enriquecido a Markdown GFM -->
+    <script src="https://unpkg.com/turndown/dist/turndown.js"></script>
+    
+    <!-- Lógica de control JavaScript de la aplicación -->
+    <script src="app.js"></script>
+</body>
+</html>

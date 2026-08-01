@@ -1,0 +1,7 @@
+//ignorar
+
+node_modules/
+package-lock.json
+package.json
+data
+server.js
